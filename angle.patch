@@ -1,5 +1,5 @@
 diff --git a/engine/graphics/CMakeLists.txt b/engine/graphics/CMakeLists.txt
-index 1fcf4e4092..168a26ef4a 100644
+index 7c6bdd065e..554f2ae8a9 100644
 --- a/engine/graphics/CMakeLists.txt
 +++ b/engine/graphics/CMakeLists.txt
 @@ -163,9 +163,12 @@ endif()
@@ -28,16 +28,16 @@ index 1fcf4e4092..168a26ef4a 100644
      target_compile_definitions(graphics_opengles PUBLIC DM_HAVE_OPENGL_COMPUTE_SUPPORT)
    endif()
 diff --git a/engine/graphics/src/graphics.cpp b/engine/graphics/src/graphics.cpp
-index 7c3f453334..a5d187dc99 100644
+index 87ad06d8e5..779d70b0f9 100644
 --- a/engine/graphics/src/graphics.cpp
 +++ b/engine/graphics/src/graphics.cpp
-@@ -451,6 +451,34 @@ namespace dmGraphics
+@@ -461,6 +461,34 @@ namespace dmGraphics
      {
          ShaderDesc::Shader* selected_shader = 0x0;
  
 +    #if defined(DM_GRAPHICS_USE_ANGLE)
 +        // Prefer GLES SM300 shaders when the ANGLE context supports GLES3.
-+        for(uint32_t i = 0; i < shader_desc->m_Shaders.m_Count; ++i)
++        for (uint32_t i = 0; i < shader_desc->m_Shaders.m_Count; ++i)
 +        {
 +            ShaderDesc::Shader* shader = &shader_desc->m_Shaders.m_Data[i];
 +            if (shader->m_Language != ShaderDesc::LANGUAGE_GLES_SM300 ||
@@ -63,11 +63,11 @@ index 7c3f453334..a5d187dc99 100644
 +
 +    #endif
 +
-         for(uint32_t i = 0; i < shader_desc->m_Shaders.m_Count; ++i)
+         for (uint32_t i = 0; i < shader_desc->m_Shaders.m_Count; ++i)
          {
              ShaderDesc::Shader* shader = &shader_desc->m_Shaders.m_Data[i];
 diff --git a/engine/graphics/src/opengl/graphics_opengl.cpp b/engine/graphics/src/opengl/graphics_opengl.cpp
-index 12d6c9ee95..68566ac2d1 100644
+index aef883279a..5e412ce3d1 100644
 --- a/engine/graphics/src/opengl/graphics_opengl.cpp
 +++ b/engine/graphics/src/opengl/graphics_opengl.cpp
 @@ -14,6 +14,7 @@
@@ -78,7 +78,7 @@ index 12d6c9ee95..68566ac2d1 100644
  #include <assert.h>
  #include <dlib/dlib.h>
  #include <dlib/log.h>
-@@ -80,121 +81,7 @@
+@@ -72,121 +73,7 @@
  #elif defined (__linux__)
      // NOP
  #elif defined (_WIN32)
@@ -201,7 +201,7 @@ index 12d6c9ee95..68566ac2d1 100644
  #elif defined(__EMSCRIPTEN__)
      #include <GL/glext.h>
      #if defined GL_ES_VERSION_2_0
-@@ -1238,7 +1125,7 @@ static void LogFrameBufferError(GLenum status)
+@@ -1231,7 +1118,7 @@ static void LogFrameBufferError(GLenum status)
              1) ARB - Extensions officially approved by the OpenGL Architecture Review Board
              2) EXT - Extensions agreed upon by multiple OpenGL vendors
              3) OES - Vendor specific code for the OpenGL ES working group
@@ -210,7 +210,7 @@ index 12d6c9ee95..68566ac2d1 100644
          */
          uintptr_t func = 0x0;
  
-@@ -1269,9 +1156,15 @@ static void LogFrameBufferError(GLenum status)
+@@ -1262,9 +1149,15 @@ static void LogFrameBufferError(GLenum status)
              }
          }
      #if !defined(__EMSCRIPTEN__)
@@ -228,7 +228,7 @@ index 12d6c9ee95..68566ac2d1 100644
              func = dmPlatform::GetProcAddress(window, core_name);
          }
      #endif
-@@ -1397,107 +1290,6 @@ static void LogFrameBufferError(GLenum status)
+@@ -1390,107 +1283,6 @@ static void LogFrameBufferError(GLenum status)
          assert(_context);
          OpenGLContext* context = (OpenGLContext*) _context;
  
@@ -336,7 +336,7 @@ index 12d6c9ee95..68566ac2d1 100644
          context->m_IsGles3Version   = 1; // 0 == gles 2, 1 == gles 3
          context->m_PipelineState    = GetDefaultPipelineState();
          context->m_PipelineStateDirty = context->m_PipelineState;
-@@ -1680,6 +1472,14 @@ static void LogFrameBufferError(GLenum status)
+@@ -1673,6 +1465,14 @@ static void LogFrameBufferError(GLenum status)
              context->m_BaseContext.m_TextureFormatSupport |= 1ULL << TEXTURE_FORMAT_RGBA_BC3; // DXT5
          }
  
@@ -351,7 +351,7 @@ index 12d6c9ee95..68566ac2d1 100644
          // Adapter API version
          {
              GLint gl_major = 0, gl_minor = 0;
-@@ -1746,7 +1546,13 @@ static void LogFrameBufferError(GLenum status)
+@@ -1739,7 +1539,13 @@ static void LogFrameBufferError(GLenum status)
          else
          {
              // https://registry.khronos.org/OpenGL/extensions/EXT/EXT_color_buffer_half_float.txt
@@ -366,7 +366,7 @@ index 12d6c9ee95..68566ac2d1 100644
              {
                  context->m_BaseContext.m_TextureFormatSupport |= 1ULL << TEXTURE_FORMAT_RGB16F;
                  context->m_BaseContext.m_TextureFormatSupport |= 1ULL << TEXTURE_FORMAT_RGBA16F;
-@@ -1759,8 +1565,24 @@ static void LogFrameBufferError(GLenum status)
+@@ -1752,8 +1558,24 @@ static void LogFrameBufferError(GLenum status)
                  context->m_BaseContext.m_TextureFormatSupport |= 1ULL << TEXTURE_FORMAT_RGBA32F;
              }
  
@@ -392,7 +392,7 @@ index 12d6c9ee95..68566ac2d1 100644
              {
                  context->m_InstancingSupport = 1;
              }
-@@ -1942,6 +1764,11 @@ static void LogFrameBufferError(GLenum status)
+@@ -1935,6 +1757,11 @@ static void LogFrameBufferError(GLenum status)
  #endif
  
      #ifdef DM_HAVE_OPENGL_COMPUTE_SUPPORT
@@ -404,7 +404,7 @@ index 12d6c9ee95..68566ac2d1 100644
          int32_t version_major = 0, version_minor = 0;
          glGetIntegerv(DMGRAPHICS_MAJOR_VERSION, &version_major);
          glGetIntegerv(DMGRAPHICS_MINOR_VERSION, &version_minor);
-@@ -1969,6 +1796,7 @@ static void LogFrameBufferError(GLenum status)
+@@ -1962,6 +1789,7 @@ static void LogFrameBufferError(GLenum status)
      #endif
  
          #undef COMPUTE_VERSION_NEEDED
@@ -412,7 +412,7 @@ index 12d6c9ee95..68566ac2d1 100644
      #endif
  
          // GL_MIN/GL_MAX blend equations are core in GLES3+ and desktop GL.
-@@ -2131,12 +1959,26 @@ static void LogFrameBufferError(GLenum status)
+@@ -2128,12 +1956,26 @@ static void LogFrameBufferError(GLenum status)
              }
          }
  
@@ -439,7 +439,7 @@ index 12d6c9ee95..68566ac2d1 100644
  
          SetSwapInterval(_context, params.m_SwapInterval);
  
-@@ -2755,7 +2597,19 @@ static void LogFrameBufferError(GLenum status)
+@@ -2758,7 +2600,19 @@ static void LogFrameBufferError(GLenum status)
  
          if (context->m_InstancingSupport)
          {
@@ -459,7 +459,7 @@ index 12d6c9ee95..68566ac2d1 100644
              CHECK_GL_ERROR;
          }
      }
-@@ -2767,8 +2621,20 @@ static void LogFrameBufferError(GLenum status)
+@@ -2770,8 +2624,20 @@ static void LogFrameBufferError(GLenum status)
  
          OpenGLContext* context = (OpenGLContext*) _context;
  
@@ -480,7 +480,7 @@ index 12d6c9ee95..68566ac2d1 100644
  
          if (context->m_ModificationVersion != vertex_declaration->m_ModificationVersion || vertex_declaration->m_BoundForProgram != program)
          {
-@@ -2849,16 +2715,27 @@ static void LogFrameBufferError(GLenum status)
+@@ -2852,16 +2718,27 @@ static void LogFrameBufferError(GLenum status)
      #else
          #define ANDROID_ES2_BACKWARDS_COMPAT(var, value)
      #endif
@@ -508,7 +508,7 @@ index 12d6c9ee95..68566ac2d1 100644
              break;
          case TEXTURE_FORMAT_RGB:
              gl_format          = DMGRAPHICS_TEXTURE_FORMAT_RGB;
-@@ -2922,12 +2799,16 @@ static void LogFrameBufferError(GLenum status)
+@@ -2925,12 +2802,16 @@ static void LogFrameBufferError(GLenum status)
              EMSCRIPTEN_ES2_BACKWARDS_COMPAT(gl_internal_format, DMGRAPHICS_TEXTURE_FORMAT_RGB);
              EMSCRIPTEN_ES2_BACKWARDS_COMPAT(gl_type, DMGRAPHICS_TYPE_HALF_FLOAT_OES);
              ANDROID_ES2_BACKWARDS_COMPAT(gl_type, DMGRAPHICS_TYPE_HALF_FLOAT_OES);
@@ -525,7 +525,7 @@ index 12d6c9ee95..68566ac2d1 100644
              break;
          case TEXTURE_FORMAT_RGBA16F:
              gl_type            = DMGRAPHICS_TYPE_HALF_FLOAT;
-@@ -2936,12 +2817,15 @@ static void LogFrameBufferError(GLenum status)
+@@ -2939,12 +2820,15 @@ static void LogFrameBufferError(GLenum status)
              EMSCRIPTEN_ES2_BACKWARDS_COMPAT(gl_internal_format, DMGRAPHICS_TEXTURE_FORMAT_RGBA);
              EMSCRIPTEN_ES2_BACKWARDS_COMPAT(gl_type, DMGRAPHICS_TYPE_HALF_FLOAT_OES);
              ANDROID_ES2_BACKWARDS_COMPAT(gl_type, DMGRAPHICS_TYPE_HALF_FLOAT_OES);
@@ -541,7 +541,7 @@ index 12d6c9ee95..68566ac2d1 100644
              break;
          case TEXTURE_FORMAT_R16F:
              gl_type            = DMGRAPHICS_TYPE_HALF_FLOAT;
-@@ -2975,6 +2859,15 @@ static void LogFrameBufferError(GLenum status)
+@@ -2978,6 +2862,15 @@ static void LogFrameBufferError(GLenum status)
              gl_type            = GL_UNSIGNED_INT;
              gl_format          = GL_DEPTH_COMPONENT;
              gl_internal_format = GetDepthBufferFormat(context);
@@ -557,7 +557,7 @@ index 12d6c9ee95..68566ac2d1 100644
          #ifdef __EMSCRIPTEN__
              gl_internal_format = context->m_IsGles3Version ? GL_DEPTH_COMPONENT24 : DMGRAPHICS_RENDER_BUFFER_FORMAT_DEPTH16;
          #endif
-@@ -2989,6 +2882,7 @@ static void LogFrameBufferError(GLenum status)
+@@ -2992,6 +2885,7 @@ static void LogFrameBufferError(GLenum status)
      #undef ES2_ENUM_WORKAROUND
      #undef EMSCRIPTEN_ES2_BACKWARDS_COMPAT
      #undef ANDROID_ES2_BACKWARDS_COMPAT
@@ -565,7 +565,7 @@ index 12d6c9ee95..68566ac2d1 100644
      }
  
      static bool BindComputeImage(OpenGLContext* context, OpenGLTexture* tex, uint32_t unit, uint32_t id_index, Type type, bool do_unbind = false)
-@@ -3292,7 +3186,19 @@ static void LogFrameBufferError(GLenum status)
+@@ -3295,7 +3189,19 @@ static void LogFrameBufferError(GLenum status)
  
          if (context->m_InstancingSupport)
          {
@@ -585,7 +585,7 @@ index 12d6c9ee95..68566ac2d1 100644
              CHECK_GL_ERROR;
          }
          else
-@@ -3314,7 +3220,19 @@ static void LogFrameBufferError(GLenum status)
+@@ -3317,7 +3223,19 @@ static void LogFrameBufferError(GLenum status)
  
          if (context->m_InstancingSupport)
          {
@@ -605,7 +605,7 @@ index 12d6c9ee95..68566ac2d1 100644
              CHECK_GL_ERROR;
          }
          else
-@@ -4711,6 +4629,29 @@ static void LogFrameBufferError(GLenum status)
+@@ -4714,6 +4632,29 @@ static void LogFrameBufferError(GLenum status)
          attachment.m_Attached = true;
      }
  
@@ -635,7 +635,7 @@ index 12d6c9ee95..68566ac2d1 100644
      static void ApplyRenderTargetAttachments(HContext _context, OpenGLRenderTarget* rt, bool update_current)
      {
          OpenGLContext* context = (OpenGLContext*) _context;
-@@ -4732,15 +4673,9 @@ static void LogFrameBufferError(GLenum status)
+@@ -4735,15 +4676,9 @@ static void LogFrameBufferError(GLenum status)
                  glBindRenderbuffer(GL_RENDERBUFFER, GetGLHandle(context, rt->m_DepthStencilAttachment.m_Buffer));
                  glRenderbufferStorage(GL_RENDERBUFFER, DMGRAPHICS_RENDER_BUFFER_FORMAT_DEPTH_STENCIL, rt->m_Base.m_DepthStencilTextureParams.m_Width, rt->m_Base.m_DepthStencilTextureParams.m_Height);
                  CHECK_GL_ERROR;
@@ -654,7 +654,7 @@ index 12d6c9ee95..68566ac2d1 100644
                  glBindRenderbuffer(GL_RENDERBUFFER, 0);
              }
              else if (rt->m_DepthStencilAttachment.m_Type == ATTACHMENT_TYPE_TEXTURE)
-@@ -4754,12 +4689,20 @@ static void LogFrameBufferError(GLenum status)
+@@ -4757,12 +4692,20 @@ static void LogFrameBufferError(GLenum status)
                  CHECK_GL_ERROR;
  
                   // The data type (DMGRAPHICS_TYPE_UNSIGNED_INT_24_8) might change later when we introduce 32f depth formats
@@ -676,7 +676,7 @@ index 12d6c9ee95..68566ac2d1 100644
                          rt->m_Base.m_DepthStencilTextureParams.m_Width,
                          rt->m_Base.m_DepthStencilTextureParams.m_Height,
                          0, DMGRAPHICS_FORMAT_DEPTH_STENCIL, DMGRAPHICS_TYPE_UNSIGNED_INT_24_8, 0);
-@@ -4769,13 +4712,9 @@ static void LogFrameBufferError(GLenum status)
+@@ -4772,13 +4715,9 @@ static void LogFrameBufferError(GLenum status)
                  attachment_tex->m_Base.m_Width = rt->m_Base.m_DepthStencilTextureParams.m_Width;
                  attachment_tex->m_Base.m_Height = rt->m_Base.m_DepthStencilTextureParams.m_Height;
                  glBindTexture(texture_target, 0);
@@ -693,7 +693,7 @@ index 12d6c9ee95..68566ac2d1 100644
              }
              else
              {
-@@ -4840,12 +4779,9 @@ static void LogFrameBufferError(GLenum status)
+@@ -4843,12 +4782,9 @@ static void LogFrameBufferError(GLenum status)
  
          if (rt->m_DepthStencilAttachment.m_Type == ATTACHMENT_TYPE_TEXTURE)
          {
@@ -709,7 +709,7 @@ index 12d6c9ee95..68566ac2d1 100644
          }
          else
          {
-@@ -4970,6 +4906,24 @@ static void LogFrameBufferError(GLenum status)
+@@ -4973,6 +4909,24 @@ static void LogFrameBufferError(GLenum status)
              BUFFER_TYPE_COLOR3_BIT,
          };
  
@@ -734,7 +734,7 @@ index 12d6c9ee95..68566ac2d1 100644
          // Packed depth/stencil storage supports depth sampling, but not stencil sampling.
          if (use_stencil_attachment && params.m_StencilTexture)
          {
-@@ -6341,6 +6295,15 @@ static void LogFrameBufferError(GLenum status)
+@@ -6349,6 +6303,15 @@ static void LogFrameBufferError(GLenum status)
      {
          GraphicsAdapterFunctionTable fn_table = {};
          DM_REGISTER_GRAPHICS_FUNCTION_TABLE(fn_table, OpenGL);
@@ -751,10 +751,10 @@ index 12d6c9ee95..68566ac2d1 100644
      }
  }
 diff --git a/engine/graphics/src/opengl/graphics_opengl_defines.h b/engine/graphics/src/opengl/graphics_opengl_defines.h
-index 7dc4043c02..7532a485f8 100644
+index a2ff5e1a80..9d24bf64a2 100644
 --- a/engine/graphics/src/opengl/graphics_opengl_defines.h
 +++ b/engine/graphics/src/opengl/graphics_opengl_defines.h
-@@ -43,12 +43,10 @@
+@@ -41,12 +41,10 @@
  #define GL_HAS_RENDERDOC_SUPPORT
  #include <dlib/safe_windows.h>
  #include <stdlib.h>
@@ -771,7 +771,7 @@ index 7dc4043c02..7532a485f8 100644
  #elif defined (ANDROID)
  #define GL_GLEXT_PROTOTYPES
 diff --git a/engine/tools/CMakeLists.txt b/engine/tools/CMakeLists.txt
-index ce3feb1726..27e0a026d3 100644
+index fedb912518..a8049759c6 100644
 --- a/engine/tools/CMakeLists.txt
 +++ b/engine/tools/CMakeLists.txt
 @@ -33,8 +33,13 @@ endif()
@@ -799,33 +799,32 @@ index ce3feb1726..27e0a026d3 100644
        graphics_transcoder_basisu
        basis_transcoder
 diff --git a/scripts/build.py b/scripts/build.py
-index 1c5a5edc0b..5f23240ba0 100755
+index 36ed24e7f9..0e03bfb774 100755
 --- a/scripts/build.py
 +++ b/scripts/build.py
-@@ -214,6 +214,7 @@ PACKAGES_MACOS_ARM64=[
+@@ -221,6 +221,7 @@ PACKAGES_MACOS_ARM64=[
      "zipalign"]
  
  PACKAGES_WIN32_64=[
 +    "angle-06e6c6b5",
+     "dxc-1.9.2609",
      "glut-3.7.6",
      "sassc-5472db213ec223a67482df2226622be372921847",
-     "glslang-42d9adf5",
 diff --git a/scripts/cmake/functions_graphics.cmake b/scripts/cmake/functions_graphics.cmake
-index 8210c75c6b..f60bfe4829 100644
+index e7069c93d2..53686e9a99 100644
 --- a/scripts/cmake/functions_graphics.cmake
 +++ b/scripts/cmake/functions_graphics.cmake
-@@ -65,6 +65,9 @@ function(defold_get_graphics_symbols OUT_VAR PLATFORM)
+@@ -59,7 +59,7 @@ function(defold_get_graphics_symbols OUT_VAR PLATFORM)
+         set(_use_vulkan ${_WITH_VULKAN})
+         set(_use_metal ON)
+     elseif("${PLATFORM}" STREQUAL "x86_64-win32")
+-        set(_use_opengl ${_WITH_OPENGL})
++        set(_use_opengles ON)
+         set(_use_vulkan ${_WITH_VULKAN})
      elseif("${PLATFORM}" MATCHES "^(arm64-linux)$")
          set(_use_opengles ON)
-         set(_use_vulkan ${_WITH_VULKAN})
-+    elseif("${PLATFORM}" STREQUAL "x86_64-win32")
-+        set(_use_opengles ON)
-+        set(_use_vulkan ${_WITH_VULKAN})
-     elseif("${PLATFORM}" MATCHES "^(armv7-android|arm64-android|x86_64-android)$")
-         set(_use_opengles ${_WITH_OPENGL})
-         if(NOT _WITH_VULKAN)
-@@ -175,7 +178,7 @@ function(defold_target_link_graphics target platform)
-         set(OPENGL   GL;GLU)
+@@ -174,7 +174,7 @@ function(defold_target_link_graphics target platform)
+         set(OPENGL   GL)
          set(OPENGLES EGL;GLESv1_CM;GLESv2)
      elseif(_PLAT_OS STREQUAL "win32")
 -        set(OPENGL_LINKFLAGS opengl32.lib;glu32.lib)
@@ -833,31 +832,30 @@ index 8210c75c6b..f60bfe4829 100644
      elseif(_PLAT_OS STREQUAL "macos")
          set(FRAMEWORK_OPENGL OpenGL)
      elseif(_PLAT_OS STREQUAL "ios")
-@@ -260,6 +263,9 @@ function(defold_target_link_graphics target platform)
+@@ -254,7 +254,7 @@ function(defold_target_link_graphics target platform)
+         set(_use_vulkan ${_WITH_VULKAN})
+         set(_use_metal ON)
+     elseif("${platform}" STREQUAL "x86_64-win32")
+-        set(_use_opengl ${_WITH_OPENGL})
++        set(_use_opengles ON)
+         set(_use_vulkan ${_WITH_VULKAN})
      elseif("${platform}" MATCHES "^(arm64-linux)$")
          set(_use_opengles ON)
-         set(_use_vulkan ${_WITH_VULKAN})
-+    elseif("${platform}" STREQUAL "x86_64-win32")
-+        set(_use_opengles ON)
-+        set(_use_vulkan ${_WITH_VULKAN})
-     elseif("${platform}" MATCHES "^(armv7-android|arm64-android|x86_64-android)$")
-         set(_use_opengles ${_WITH_OPENGL})
-         if(NOT _WITH_VULKAN)
 diff --git a/scripts/cmake/functions_libs.cmake b/scripts/cmake/functions_libs.cmake
-index 5dc4ddc84e..f4f5c5f663 100644
+index 707a6ea966..67ae3379bb 100644
 --- a/scripts/cmake/functions_libs.cmake
 +++ b/scripts/cmake/functions_libs.cmake
-@@ -168,6 +168,8 @@ function(defold_target_link_libraries target platform)
+@@ -173,6 +173,8 @@ function(defold_target_link_libraries target platform)
      elseif(_lib STREQUAL "graphics" AND platform MATCHES "android$" AND WITH_VULKAN AND NOT WITH_OPENGL)
        # Generic graphics consumers must not reintroduce the GLES platform backend.
        list(APPEND _LIBS graphics_vulkan)
 +    elseif(_lib STREQUAL "graphics" AND "${platform}" STREQUAL "x86_64-win32")
 +      list(APPEND _LIBS graphics_opengles)
-     elseif(_lib STREQUAL "lua" AND NOT "${platform}" MATCHES "^(js-web|wasm-web|wasm_pthread-web)$")
+     elseif(_lib STREQUAL "lua" AND NOT WITH_MSAN AND NOT "${platform}" MATCHES "^(js-web|wasm-web|wasm_pthread-web)$")
        list(APPEND _LIBS luajit-5.1)
      else()
 diff --git a/scripts/cmake/functions_opengl.cmake b/scripts/cmake/functions_opengl.cmake
-index 9b5d25715b..ed412854a5 100644
+index bb0e6d394e..c274e076cc 100644
 --- a/scripts/cmake/functions_opengl.cmake
 +++ b/scripts/cmake/functions_opengl.cmake
 @@ -27,8 +27,8 @@ function(defold_target_link_opengl target platform)
@@ -871,3 +869,47 @@ index 9b5d25715b..ed412854a5 100644
  
      elseif(_PLAT_OS STREQUAL "macos")
          # macOS frameworks
+diff --git a/scripts/test_cmake_platform.py b/scripts/test_cmake_platform.py
+index f512e2e15b..963e781eab 100644
+--- a/scripts/test_cmake_platform.py
++++ b/scripts/test_cmake_platform.py
+@@ -469,6 +469,39 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/adapters.txt" "${symbols}\\n${libraries}
+                     self.assertNotIn('X11-xcb', libraries)
+                     self.assertNotIn('vulkan', libraries)
+ 
++    # ANGLE replaces native OpenGL while preserving Windows DX12 and optional Vulkan adapters.
++    def test_windows_angle_graphics_selection(self):
++        for opengl, vulkan in (('OFF', 'OFF'), ('ON', 'OFF'), ('OFF', 'ON')):
++            with self.subTest(opengl=opengl, vulkan=vulkan), tempfile.TemporaryDirectory() as directory:
++                root = Path(directory)
++                (root / 'CMakeLists.txt').write_text('''
++cmake_minimum_required(VERSION 4.0)
++project(windows_angle_adapters LANGUAGES NONE)
++list(APPEND CMAKE_MODULE_PATH "${DEFOLD_HOME}/scripts/cmake")
++include(functions)
++include(features)
++add_library(basis_transcoder INTERFACE)
++add_library(engine INTERFACE)
++defold_target_link_graphics(engine "${TARGET_PLATFORM}" SCOPE INTERFACE)
++defold_get_graphics_symbols(symbols "${TARGET_PLATFORM}")
++get_target_property(libraries engine INTERFACE_LINK_LIBRARIES)
++file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/adapters.txt" "${symbols}\\n${libraries}")
++''')
++                result = self.configure_project(root, TARGET_PLATFORM='x86_64-win32',
++                                                WITH_OPENGL=opengl, WITH_VULKAN=vulkan)
++                self.assertEqual(0, result.returncode, result.stdout)
++                symbols, libraries = (root / 'build/adapters.txt').read_text().splitlines()
++                expected_symbols = {'GraphicsAdapterDX12', 'GraphicsAdapterOpenGLES'}
++                if vulkan == 'ON':
++                    expected_symbols.add('GraphicsAdapterVulkan')
++                self.assertEqual(expected_symbols, set(symbols.split(';')))
++                libraries = set(libraries.split(';'))
++                self.assertTrue({'graphics_opengles', 'graphics_dx12', 'libEGL.dll.lib', 'libGLESv2.dll.lib',
++                                 'd3d12.lib', 'dxgi.lib', 'd3dcompiler.lib'} <= libraries, libraries)
++                self.assertEqual(vulkan == 'ON', 'graphics_vulkan' in libraries)
++                self.assertTrue({'graphics', 'graphics.lib', 'opengl32', 'opengl32.lib',
++                                 'glu32', 'glu32.lib'}.isdisjoint(libraries), libraries)
++
+     def configure_consumer(self, root, vulkan, opengl):
+         # Generate the real platform/HID/graphics dependency graph with the host compiler.
+         # No Android sources are compiled, so an NDK or populated SDK is unnecessary.
