@@ -27,7 +27,9 @@ output_glsl_es100 = 1
 output_glsl_es300 = 1
 ```
 
-If you did everything correctly, then after launching your game you will see in the logs:
+**Defold 1.14.2+:** DirectX 12 is the default graphics adapter on Windows, so ANGLE is used as a fallback when DirectX 12 is unavailable. To use only ANGLE, disable DirectX 12 (and Vulkan, if enabled) in your app manifest.
+
+When ANGLE is selected, you will see the following in the game logs:
 ```
 INFO:GRAPHICS: Installed graphics device 'ADAPTER_FAMILY_OPENGLES'
 ```
