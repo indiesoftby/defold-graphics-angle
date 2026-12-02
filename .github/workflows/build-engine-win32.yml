@@ -22,6 +22,8 @@ env:
 
 jobs:
   bld-eng-windows:
+    outputs:
+      defold_ref: ${{ steps.defold_ref.outputs.ref }}
     strategy:
       fail-fast: false
       matrix:
@@ -31,11 +33,22 @@ jobs:
     runs-on: windows-2025-vs2026
     timeout-minutes: 45
     steps:
+      - name: Select Defold version
+        id: defold_ref
+        shell: bash
+        run: |
+          defold_ref="$BUILD_BRANCH"
+          if [[ "$GITHUB_REF_NAME" =~ ^patch/([0-9]+\.[0-9]+\.[0-9]+(-[[:alnum:]._-]+)?)$ ]]; then
+            defold_ref="${BASH_REMATCH[1]}"
+          fi
+          echo "Building Defold $defold_ref"
+          echo "ref=$defold_ref" >> "$GITHUB_OUTPUT"
+
       - name: Checkout Defold
         uses: actions/checkout@v5
         with:
           repository: defold/defold
-          ref: ${{env.BUILD_BRANCH}}
+          ref: ${{ steps.defold_ref.outputs.ref }}
 
       - name: Checkout the patch
         uses: actions/checkout@v5
@@ -113,6 +126,8 @@ jobs:
   package-extension:
     needs: bld-eng-windows
     runs-on: ubuntu-24.04
+    env:
+      BUILD_BRANCH: ${{ needs.bld-eng-windows.outputs.defold_ref }}
     permissions:
       contents: write
     steps:
